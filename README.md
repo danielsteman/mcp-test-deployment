@@ -1,21 +1,25 @@
 # mcp-test-deployment
 
-Dummy [FastMCP](https://github.com/jlowin/fastmcp) servers used to test
-deployments on [mcphost.eu](https://mcphost.eu). Each subfolder is an
-independent, deployable MCP project — same trivial tool set, different
-Python dependency manager — so this one repo can exercise every manager
-foro.sh's build pipeline detects:
+Dummy MCP servers used to test deployments on [mcphost.eu](https://mcphost.eu).
+Each subfolder is an independent, deployable MCP project — same trivial tool
+set, different runtime/dependency manager — so this one repo can exercise
+every combination foro.sh's build pipeline detects. The Python fixtures use
+[FastMCP](https://github.com/jlowin/fastmcp); [`rust/`](rust) uses the
+official [Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk)
+(`rmcp`).
 
-| Folder | Manager | Detected via |
+| Folder | Runtime / manager | Detected via |
 | --- | --- | --- |
-| [`uv/`](uv) | uv | `uv.lock` |
-| [`pdm/`](pdm) | pdm | `pdm.lock` |
-| [`poetry/`](poetry) | Poetry | `poetry.lock` / `[tool.poetry]` |
-| [`pipenv/`](pipenv) | pipenv | `Pipfile` / `Pipfile.lock` |
-| [`requirements/`](requirements) | uv-pip | `requirements.txt` (no `pyproject.toml`) |
+| [`uv/`](uv) | Python, uv | `uv.lock` |
+| [`pdm/`](pdm) | Python, pdm | `pdm.lock` |
+| [`poetry/`](poetry) | Python, Poetry | `poetry.lock` / `[tool.poetry]` |
+| [`pipenv/`](pipenv) | Python, pipenv | `Pipfile` / `Pipfile.lock` |
+| [`requirements/`](requirements) | Python, uv-pip | `requirements.txt` (no `pyproject.toml`) |
+| [`rust/`](rust) | Rust, Cargo | `Cargo.toml` |
 
-Each folder has its own `foro.yaml` manifest, so the repo has more than one
-deployable project — see foro-sh/platform#296 (manifest scanning + per-manager
+Each Python folder has its own `foro.yaml` manifest; `rust/` has none — the
+platform reads Rust project config straight from `Cargo.toml`'s `[tool.foro]`
+table (foro-sh/platform#296, #754, #760 for manifest scanning and per-runtime
 build detection).
 
 ## Run any of them locally
@@ -26,7 +30,7 @@ uv sync && uv run server.py
 ```
 
 (swap `uv sync && uv run` for the matching manager's install/run commands —
-see each folder's README).
+`cargo run` for `rust/` — see each folder's README).
 
 The server binds to `0.0.0.0` on `$MCP_PORT` (default `8000`) and serves MCP
 at `/mcp/`.
